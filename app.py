@@ -196,8 +196,8 @@ components.html(
         padding: 16px;
         box-sizing: border-box;
     ">
-        <div style=" 
-        　　color: #6047ad;
+        <div style="
+            color: #6047ad;
             font-size: 17px;
             font-weight: bold;
             margin-bottom: 10px;
@@ -397,7 +397,7 @@ print("あなたは", age, "歳なんだね！")</textarea>
         }
     }
 
- 　　// 最初のボタン：コードを確認して入力欄を作る
+    // 最初のボタン：コードを確認して入力欄を作る
     prepareButton.addEventListener("click", async () => {
         const newCode = codeArea.value;
 
@@ -500,7 +500,7 @@ print("あなたは", age, "歳なんだね！")</textarea>
                 inputBuffer.push(...bytes);
             }
 
- pyodide.setStdin({
+            pyodide.setStdin({
                 stdin: () => {
                     if (inputBuffer.length === 0) {
                         return null;
@@ -798,7 +798,7 @@ Pythonプログラミング学習支援チャットボットです。
                     "回答が返ってきませんでした。もう一度試してね！"
                 )
 
-　　　　　　 except Exception as e:
+            except Exception as e:
                 error = str(e)
 
                 if "429" in error or "RESOURCE_EXHAUSTED" in error:
