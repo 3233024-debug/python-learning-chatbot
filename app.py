@@ -517,7 +517,7 @@ print("あなたは", age, "歳なんだね！")</textarea>
                 "exec(compile(site_user_code, '<user code>', 'exec'), game_namespace)"
             );
 
-            let resultText = captured.join("\\n") ||
+            let resultText = captured.join("\n") ||
                 "🎉 実行完了！表示する結果はありません。";
 
             // play_countが定義されているゲームだけ、実行結果に回数を追加
@@ -531,7 +531,7 @@ print("あなたは", age, "歳なんだね！")</textarea>
                 );
 
                 if (Number.isInteger(playCount) && playCount >= 0) {
-                    resultText += `\\n\\n🎮 このコードでのプレイ回数：${playCount}回`;
+                    resultText += `\n\n🎮 このコードでのプレイ回数：${playCount}回`;
                 }
             }
 
