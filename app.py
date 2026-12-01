@@ -218,11 +218,7 @@ components.html(
             border-radius: 12px;
             background: #faf9ff;
             color: #302d46;
-        ">name = input("名前を入力してください：")
-print("こんにちは、" + name + "さん！")
-
-age = input("年齢を入力してください：")
-print("あなたは", age, "歳なんだね！")</textarea>
+        "></textarea>
 
         <button id="prepare" style="
             margin-top: 12px;
