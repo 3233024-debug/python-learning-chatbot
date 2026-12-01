@@ -643,8 +643,109 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # =========================================
-# 📚 モード別の指示
+# 📚 モード別の指示と固定カリキュラム
 # =========================================
+
+GAME_CURRICULUM = {
+    "おみくじゲームを作る": [
+        {
+            "title": "ステップ1：randomを使う準備",
+            "task": "おみくじをランダムにする準備をしよう。次の1行を書いて送ってね。",
+            "code": "import random",
+            "hint": "randomという機能を使うには、最初に import random と書くよ。",
+            "check": "import random を正しく書けていること。",
+        },
+        {
+            "title": "ステップ2：おみくじの結果を用意",
+            "task": "運勢の候補をリストに入れよう。次の1行を書いて送ってね。",
+            "code": 'omikuji = ["大吉", "中吉", "小吉", "凶"]',
+            "hint": "リストは [ ] で囲み、文字はそれぞれ \" \" で囲むよ。",
+            "check": "omikuji という変数に4つの運勢を入れたリストを代入していること。",
+        },
+        {
+            "title": "ステップ3：運勢を1つ選ぶ",
+            "task": "リストから運勢をランダムに1つ選び、resultという変数に入れよう。",
+            "code": "result = random.choice(omikuji)",
+            "hint": "random.choice(リスト名) で、リストから1つ選べるよ。",
+            "check": "random.choice(omikuji) の結果を result に代入していること。",
+        },
+        {
+            "title": "ステップ4：結果を表示する",
+            "task": "resultの中身を画面に表示しよう。",
+            "code": 'print("今日の運勢は", result, "です！")',
+            "hint": "print() のカッコの中に、文章と result を入れよう。",
+            "check": "printを使い、resultを含む運勢メッセージを表示していること。",
+        },
+        {
+            "title": "ステップ5：ゲームを完成させる",
+            "task": "これまでの4行を上から順番につなげて、コード入力エリアに貼り付けて実行しよう。実行できたら「完成」と送ってね。",
+            "code": 'import random\nomikuji = ["大吉", "中吉", "小吉", "凶"]\nresult = random.choice(omikuji)\nprint("今日の運勢は", result, "です！")',
+            "hint": "4行を順番どおりにつなげてね。1行目から4行目まで、全部必要だよ。",
+            "check": "完成コードが正しく実行できること。",
+        },
+    ],
+    "じゃんけんゲームを作る": [
+        {
+            "title": "ステップ1：randomを使う準備",
+            "task": "コンピューターの手をランダムに決める準備をしよう。次の1行を書いて送ってね。",
+            "code": "import random",
+            "hint": "randomという機能を使うには、最初に import random と書くよ。",
+            "check": "import random を正しく書けていること。",
+        },
+        {
+            "title": "ステップ2：手のリストを作る",
+            "task": "グー・チョキ・パーをリストに入れよう。",
+            "code": 'hands = ["グー", "チョキ", "パー"]',
+            "hint": "handsという名前のリストを作り、3つの手を文字列で入れよう。",
+            "check": "hands にグー・チョキ・パーの3つが入っていること。",
+        },
+        {
+            "title": "ステップ3：自分の手を入力する",
+            "task": "自分の手を入力してもらい、playerという変数に入れよう。",
+            "code": 'player = input("グー・チョキ・パーを入力してね：")',
+            "hint": "input()を使うと、遊ぶ人に文字を入力してもらえるよ。",
+            "check": "input()の入力結果をplayerに代入していること。",
+        },
+        {
+            "title": "ステップ4：コンピューターの手を決める",
+            "task": "handsからランダムに1つ選び、computerという変数に入れよう。",
+            "code": "computer = random.choice(hands)",
+            "hint": "random.choice(hands) を使うと、3つの手から1つ選べるよ。",
+            "check": "random.choice(hands) の結果をcomputerに代入していること。",
+        },
+        {
+            "title": "ステップ5：お互いの手を表示する",
+            "task": "自分とコンピューターの手を表示しよう。",
+            "code": 'print("あなた:", player)\nprint("コンピューター:", computer)',
+            "hint": "print()を2回使い、それぞれplayerとcomputerを表示するよ。",
+            "check": "playerとcomputerの両方をprintで表示していること。",
+        },
+        {
+            "title": "ステップ6：勝ち負けを判定する",
+            "task": "if・elif・elseを使って、あいこ・自分の勝ち・自分の負けを判定しよう。",
+            "code": 'if player == computer:\n    print("あいこ！")\nelif (player == "グー" and computer == "チョキ") or (player == "チョキ" and computer == "パー") or (player == "パー" and computer == "グー"):\n    print("あなたの勝ち！")\nelse:\n    print("あなたの負け！")',
+            "hint": "同じ手ならあいこ。勝ちの組み合わせをelifで調べ、それ以外をelseにするよ。条件の最後に : を付け、次の行は字下げするよ。",
+            "check": "同じ手・プレイヤーの勝ち3通り・それ以外の負けを判定できるif/elif/elseになっていること。",
+        },
+        {
+            "title": "ステップ7：ゲームを完成させる",
+            "task": "これまでのコードを順番につなげてコード入力エリアで実行しよう。自分の手を入力して、結果が表示されたら「完成」と送ってね。",
+            "code": 'import random\nhands = ["グー", "チョキ", "パー"]\nplayer = input("グー・チョキ・パーを入力してね：")\ncomputer = random.choice(hands)\nprint("あなた:", player)\nprint("コンピューター:", computer)\nif player == computer:\n    print("あいこ！")\nelif (player == "グー" and computer == "チョキ") or (player == "チョキ" and computer == "パー") or (player == "パー" and computer == "グー"):\n    print("あなたの勝ち！")\nelse:\n    print("あなたの負け！")',
+            "hint": "ステップ1〜6のコードを上から順につなげよう。ifの中の行は半角スペース4つ分字下げしてね。",
+            "check": "完成コードが正しく実行でき、3つの結果のいずれかが表示されること。",
+        },
+    ],
+}
+
+def game_step_message(game_mode, step_index):
+    steps = GAME_CURRICULUM[game_mode]
+    step = steps[step_index]
+    return (
+        f"🌟 **{step['title']}**\n\n"
+        f"{step['task']}\n\n"
+        f"```python\n{step['code']}\n```\n\n"
+        "上のコードをチャット欄に入力して送ってね。分からなくなったら「ヒント」と送ろう！"
+    )
 
 instructions = {
     "Pythonに質問する": """
@@ -652,32 +753,16 @@ Pythonについて、初心者にも分かる日本語で説明してくださ�
 短いコード例を入れてください。
 一度に説明しすぎず、必要なら例を使ってください。
 """,
-
     "おみくじゲームを作る": """
-おみくじゲームを小さなステップに分けて教えてください。
-print、random、変数、リスト、ifを段階的に使います。
-最初から完成コードを全部見せず、学習者自身にコードを書いてもらいます。
-1回の回答では次の作業を1つだけ説明してください。
-「ヒント」と言われたら短いヒントを1つ出してください。
-「コードを見せて」と言われたら必要な部分だけ見せてください。
-コードが送られたら確認し、直す点を説明してください。
-完成したら「ゲーム完成です！」と伝え、改造アイデアを1つ紹介してください。
+固定カリキュラムに沿って進めます。現在のステップの課題だけを確認し、順番を変えたり飛ばしたりしないでください。
+判定プロンプトの指定に従い、回答の先頭に必ず [判定: OK] または [判定: RETRY] を付けてください。
 """,
-
     "じゃんけんゲームを作る": """
-じゃんけんゲームを小さなステップに分けて教えてください。
-print、random、変数、リスト、ifを段階的に使います。
-最初から完成コードを全部見せず、学習者自身にコードを書いてもらいます。
-1回の回答では次の作業を1つだけ説明してください。
-「ヒント」と言われたら短いヒントを1つ出してください。
-「コードを見せて」と言われたら必要な部分だけ見せてください。
-コードが送られたら確認し、直す点を説明してください。
-完成したら「ゲーム完成です！」と伝え、改造アイデアを1つ紹介してください。
+固定カリキュラムに沿って進めます。現在のステップの課題だけを確認し、順番を変えたり飛ばしたりしないでください。
+判定プロンプトの指定に従い、回答の先頭に必ず [判定: OK] または [判定: RETRY] を付けてください。
 """,
-
     "作ったゲームを改良する": """
 あなたは、小学生にも分かりやすく教えるPythonゲーム改良アシスタントです。
-
 特におみくじゲームとじゃんけんゲームを改良します。
 最初に、改良したいゲームと追加したい機能を確認してください。
 コードがまだない場合は、改良したいゲームのコードを貼り付けてもらってください。
@@ -711,7 +796,7 @@ print、random、変数、リスト、ifを段階的に使います。
 }
 
 # =========================================
-# 💬 会話履歴を準備
+# 💬 会話履歴とゲーム進行状態を準備
 # =========================================
 
 if "messages" not in st.session_state:
@@ -720,12 +805,25 @@ if "messages" not in st.session_state:
 if "previous_mode" not in st.session_state:
     st.session_state.previous_mode = mode
 
-if st.session_state.previous_mode != mode:
-    st.session_state.messages = []
-    st.session_state.previous_mode = mode
-
 if "pending_question" not in st.session_state:
     st.session_state.pending_question = None
+
+if "game_step" not in st.session_state:
+    st.session_state.game_step = 0
+
+if "game_started" not in st.session_state:
+    st.session_state.game_started = False
+
+if "game_completed" not in st.session_state:
+    st.session_state.game_completed = False
+
+if st.session_state.previous_mode != mode:
+    st.session_state.messages = []
+    st.session_state.pending_question = None
+    st.session_state.game_step = 0
+    st.session_state.game_started = False
+    st.session_state.game_completed = False
+    st.session_state.previous_mode = mode
 
 # =========================================
 # 🤖 質問を処理する関数
@@ -748,8 +846,127 @@ def process_question(question):
 
     with st.chat_message("assistant"):
         with st.spinner("🐣 AI先生が考えています..."):
-            try:
-                prompt = f"""
+            answer = None
+            game_modes = GAME_CURRICULUM.keys()
+
+            if mode in game_modes:
+                normalized = question.strip().lower()
+
+                # 「スタート」で必ず最初のステップから開始
+                if normalized in ["スタート", "すたーと", "はじめる", "始める", "開始"]:
+                    st.session_state.game_step = 0
+                    st.session_state.game_started = True
+                    st.session_state.game_completed = False
+                    answer = (
+                        "🐼 いっしょにゲームを作ろう！何度でも最初から挑戦できるよ。\n\n"
+                        + game_step_message(mode, 0)
+                    )
+
+                elif normalized in ["最初から", "やり直す", "もう一度", "リセット"]:
+                    st.session_state.game_step = 0
+                    st.session_state.game_started = True
+                    st.session_state.game_completed = False
+                    answer = "🔄 最初からやり直そう！\n\n" + game_step_message(mode, 0)
+
+                elif not st.session_state.game_started:
+                    answer = "🐣 準備OK！まずは **「スタート」** と送ってね。いつでも同じステップ1から始まるよ。"
+
+                elif st.session_state.game_completed:
+                    answer = "🎉 このゲームは完成しているよ！もう一度作るときは「スタート」と送ってね。"
+
+                elif normalized in ["ヒント", "hint"]:
+                    step = GAME_CURRICULUM[mode][st.session_state.game_step]
+                    answer = f"💡 **{step['title']}のヒント**\n\n{step['hint']}"
+
+                else:
+                    step_index = st.session_state.game_step
+                    step = GAME_CURRICULUM[mode][step_index]
+                    is_final_step = step_index == len(GAME_CURRICULUM[mode]) - 1
+
+                    assessment_prompt = f"""
+あなたは小学生向けPython学習の採点役です。
+学習者は固定カリキュラムの一つのステップに取り組んでいます。
+
+【現在の課題】
+{step['title']}
+{step['task']}
+
+【このステップで確認する内容】
+{step['check']}
+
+【正解例】
+{step['code']}
+
+【学習者の回答】
+{question}
+
+【判定ルール】
+- 回答が課題を満たしている場合だけOKにする。
+- コードの空白や引用符の種類など、意味が同じ小さな違いは許容する。
+- 課題に必要なコードが不足している、または意味が違う場合はRETRYにする。
+- 最終ステップでは、完成コードをコード入力エリアで実行できたと学習者が伝えた場合にOKにする。「完成」「実行できた」などの報告がない場合は、実行して結果を確認するよう促す。
+- 先のステップの内容に進ませない。現在のステップだけを判定する。
+- 小学生にも分かる、短く優しい日本語で理由や修正点を説明する。
+
+必ず回答の1行目を次のどちらかにする：
+[判定: OK]
+[判定: RETRY]
+
+OKの場合は、できた点を短く伝える。RETRYの場合は、どこを直せばよいかを一つずつ説明する。
+判定行より前に文章を書かない。
+"""
+                    try:
+                        response = client.models.generate_content(
+                            model="gemini-3.5-flash-lite",
+                            contents=assessment_prompt,
+                            config=types.GenerateContentConfig(
+                                thinking_config=types.ThinkingConfig(
+                                    thinking_level="minimal"
+                                )
+                            ),
+                        )
+                        evaluation = response.text or "[判定: RETRY]\n回答が返ってこなかったよ。もう一度送ってね！"
+                    except Exception as e:
+                        error = str(e)
+                        if "429" in error or "RESOURCE_EXHAUSTED" in error:
+                            evaluation = "[判定: RETRY]\n⏳ AI先生の利用上限に達したみたい。少し待ってからもう一度送ってね。"
+                        elif "503" in error or "UNAVAILABLE" in error:
+                            evaluation = "[判定: RETRY]\n🚦 AI先生が混雑しているみたい。少し待ってからもう一度送ってね。"
+                        elif "504" in error or "DEADLINE_EXCEEDED" in error:
+                            evaluation = "[判定: RETRY]\n⌛ 時間がかかりすぎたよ。もう一度送ってね。"
+                        else:
+                            evaluation = "[判定: RETRY]\n💦 通信エラーが発生したよ。少し待ってからもう一度送ってね。"
+                            print("Gemini API error:", error)
+
+                    first_line = evaluation.splitlines()[0].strip()
+                    feedback = "\n".join(evaluation.splitlines()[1:]).strip()
+
+                    if first_line == "[判定: OK]":
+                        if is_final_step:
+                            st.session_state.game_completed = True
+                            answer = (
+                                "🎉 **ゲーム完成！おめでとう！**\n\n"
+                                + (feedback or "最後までよくできました！")
+                                + "\n\n自分で作ったゲームを何度も実行して遊んでみよう。もう一度作るときは「スタート」と送ってね！"
+                            )
+                        else:
+                            st.session_state.game_step += 1
+                            answer = (
+                                "✅ **このステップはクリア！**\n\n"
+                                + (feedback + "\n\n" if feedback else "")
+                                + "次のステップに進もう！\n\n"
+                                + game_step_message(mode, st.session_state.game_step)
+                            )
+                    else:
+                        answer = (
+                            "🔁 **もう少し！今のステップを続けよう。**\n\n"
+                            + (feedback or "課題のコードをもう一度確認してみよう。")
+                            + "\n\n順番は変わらないので、安心して取り組んでね。「ヒント」と送ってもいいよ。"
+                        )
+
+            else:
+                try:
+                    prompt = f"""
 あなたは小学生高学年から中学生向けの
 Pythonプログラミング学習支援チャットボットです。
 
@@ -772,56 +989,32 @@ Pythonプログラミング学習支援チャットボットです。
 
 【これまでの会話】
 """
+                    for message in st.session_state.messages[-8:]:
+                        speaker = "学習者" if message["role"] == "user" else "AI先生"
+                        prompt += f"\n{speaker}：\n{message['content']}\n"
 
-                for message in st.session_state.messages[-8:]:
-                    speaker = (
-                        "学習者"
-                        if message["role"] == "user"
-                        else "AI先生"
+                    response = client.models.generate_content(
+                        model="gemini-3.5-flash-lite",
+                        contents=prompt,
+                        config=types.GenerateContentConfig(
+                            thinking_config=types.ThinkingConfig(
+                                thinking_level="minimal"
+                            )
+                        ),
                     )
-                    prompt += (
-                        f"\n{speaker}：\n"
-                        f"{message['content']}\n"
-                    )
+                    answer = response.text or "回答が返ってきませんでした。もう一度試してね！"
 
-                response = client.models.generate_content(
-                    model="gemini-3.5-flash-lite",
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        thinking_config=types.ThinkingConfig(
-                            thinking_level="minimal"
-                        )
-                    ),
-                )
-
-                answer = response.text or (
-                    "回答が返ってきませんでした。もう一度試してね！"
-                )
-
-            except Exception as e:
-                error = str(e)
-
-                if "429" in error or "RESOURCE_EXHAUSTED" in error:
-                    answer = (
-                        "⏳ APIの利用上限に達している可能性があります。\n\n"
-                        "少し時間をおいてから、もう一度試してね！"
-                    )
-                elif "503" in error or "UNAVAILABLE" in error:
-                    answer = (
-                        "🚦 AI先生が混雑しているみたい。\n\n"
-                        "少し待ってから、もう一度試してね！"
-                    )
-                elif "504" in error or "DEADLINE_EXCEEDED" in error:
-                    answer = (
-                        "⌛ 回答に時間がかかりすぎました。\n\n"
-                        "もう一度試してね！"
-                    )
-                else:
-                    answer = (
-                        "💦 通信中にエラーが発生しました。\n\n"
-                        "しばらくしてからもう一度試してね。"
-                    )
-                    print("Gemini API error:", error)
+                except Exception as e:
+                    error = str(e)
+                    if "429" in error or "RESOURCE_EXHAUSTED" in error:
+                        answer = "⏳ APIの利用上限に達している可能性があります。\n\n少し時間をおいてから、もう一度試してね！"
+                    elif "503" in error or "UNAVAILABLE" in error:
+                        answer = "🚦 AI先生が混雑しているみたい。\n\n少し待ってから、もう一度試してね！"
+                    elif "504" in error or "DEADLINE_EXCEEDED" in error:
+                        answer = "⌛ 回答に時間がかかりすぎました。\n\nもう一度試してね！"
+                    else:
+                        answer = "💦 通信中にエラーが発生しました。\n\nしばらくしてからもう一度試してね。"
+                        print("Gemini API error:", error)
 
         st.markdown(answer)
 
@@ -858,9 +1051,9 @@ if st.session_state.pending_question:
 if mode == "Pythonに質問する":
     placeholder_text = "例：Pythonのif文の使い方を教えて！"
 elif mode == "おみくじゲームを作る":
-    placeholder_text = "例：次はおみくじの結果を表示したい！"
+    placeholder_text = "「スタート」と入力して始めよう！"
 elif mode == "じゃんけんゲームを作る":
-    placeholder_text = "例：コンピューターの手を決める方法を教えて！"
+    placeholder_text = "「スタート」と入力して始めよう！"
 else:
     placeholder_text = "改良したいコードや追加したい機能を入力してね！"
 
@@ -890,6 +1083,9 @@ if submitted:
 if st.button("🧹 このモードの会話をリセット"):
     st.session_state.messages = []
     st.session_state.pending_question = None
+    st.session_state.game_step = 0
+    st.session_state.game_started = False
+    st.session_state.game_completed = False
     st.rerun()
 
 # =========================================
