@@ -186,6 +186,58 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
+# =========================================
+# 🎮 学習モード選択
+# =========================================
+
+st.markdown("""
+<div style="
+    text-align: center;
+    background: linear-gradient(120deg, #fff0fa, #f0edff);
+    border-radius: 18px;
+    padding: 18px;
+    margin: 20px 0 14px 0;
+">
+    <div style="font-size: 28px;">🎮 🌈 💡</div>
+    <div style="
+        color: #6047ad;
+        font-size: 24px;
+        font-weight: 900;
+    ">
+        どの冒険に出発する？
+    </div>
+    <div style="color: #68617f; line-height: 1.8;">
+        好きなモードを選んで、AI先生と学ぼう！
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+mode_options = [
+    "🐍 Pythonに質問する",
+    "🔮 おみくじゲームを作る",
+    "✊ じゃんけんゲームを作る",
+    "🛠️ 作ったゲームを改良する",
+]
+
+mode_map = {
+    "🐍 Pythonに質問する": "Pythonに質問する",
+    "🔮 おみくじゲームを作る": "おみくじゲームを作る",
+    "✊ じゃんけんゲームを作る": "じゃんけんゲームを作る",
+    "🛠️ 作ったゲームを改良する": "作ったゲームを改良する",
+}
+
+selected_mode = st.radio(
+    "学習モード",
+    mode_options,
+    label_visibility="collapsed",
+)
+
+mode = mode_map[selected_mode]
+if "editor_reset_versions" not in st.session_state:
+    st.session_state.editor_reset_versions = {
+        name: 0 for name in mode_map.values()
+    }
+
 components.html(
     r"""
     <div style="
@@ -218,7 +270,7 @@ components.html(
             border-radius: 12px;
             background: #faf9ff;
             color: #302d46;
-        "></textarea>
+"></textarea>
 
         <button id="prepare" style="
             margin-top: 12px;
@@ -324,6 +376,33 @@ components.html(
     const status = document.getElementById("status");
     const inputArea = document.getElementById("input-area");
     const inputFields = document.getElementById("input-fields");
+
+    // モードごとにコードを保存し、切り替えて戻ったときに復元する
+    const editorStorageKey = "wakuwaku_python_lab_code___MODE_KEY__";
+    const editorResetVersion = "__RESET_VERSION__";
+    try {
+        const savedResetVersion = localStorage.getItem(editorStorageKey + "_reset");
+        if (savedResetVersion !== editorResetVersion) {
+            localStorage.removeItem(editorStorageKey);
+            localStorage.removeItem(editorStorageKey + "_output");
+            localStorage.removeItem(editorStorageKey + "_status");
+            localStorage.setItem(editorStorageKey + "_reset", editorResetVersion);
+            codeArea.value = "";
+            output.textContent = "✨ ここに実行結果が表示されるよ！";
+        } else {
+            const savedCode = localStorage.getItem(editorStorageKey);
+            const savedOutput = localStorage.getItem(editorStorageKey + "_output");
+            const savedStatus = localStorage.getItem(editorStorageKey + "_status");
+            if (savedCode !== null) codeArea.value = savedCode;
+            if (savedOutput !== null) output.textContent = savedOutput;
+            if (savedStatus !== null) status.textContent = savedStatus;
+        }
+        codeArea.addEventListener("input", () => {
+            localStorage.setItem(editorStorageKey, codeArea.value);
+        });
+    } catch (error) {
+        // ブラウザで保存機能が使えない場合も、エディタ自体は利用できる
+    }
 
     let pyodide = null;
     let currentCode = "";
@@ -533,6 +612,8 @@ components.html(
 
             output.textContent = resultText;
             status.textContent = "🎉 実行成功！よくできました！";
+            localStorage.setItem(editorStorageKey + "_output", output.textContent);
+            localStorage.setItem(editorStorageKey + "_status", status.textContent);
 
                 } catch (error) {
             const errorText = String(error);
@@ -562,61 +643,15 @@ components.html(
 
             status.textContent =
                 "💦 エラーを見つけたよ！ヒントを参考に直してみよう。";
+            localStorage.setItem(editorStorageKey + "_output", output.textContent);
+            localStorage.setItem(editorStorageKey + "_status", status.textContent);
         }
     }
     </script>
-    """,
+    """.replace("__MODE_KEY__", mode.replace(" ", "_")).replace("__RESET_VERSION__", str(st.session_state.editor_reset_versions[mode])),
     height=1100,
     scrolling=True,
 )
-
-# =========================================
-# 🎮 学習モード選択
-# =========================================
-
-st.markdown("""
-<div style="
-    text-align: center;
-    background: linear-gradient(120deg, #fff0fa, #f0edff);
-    border-radius: 18px;
-    padding: 18px;
-    margin: 20px 0 14px 0;
-">
-    <div style="font-size: 28px;">🎮 🌈 💡</div>
-    <div style="
-        color: #6047ad;
-        font-size: 24px;
-        font-weight: 900;
-    ">
-        どの冒険に出発する？
-    </div>
-    <div style="color: #68617f; line-height: 1.8;">
-        好きなモードを選んで、AI先生と学ぼう！
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
-mode_options = [
-    "🐍 Pythonに質問する",
-    "🔮 おみくじゲームを作る",
-    "✊ じゃんけんゲームを作る",
-    "🛠️ 作ったゲームを改良する",
-]
-
-mode_map = {
-    "🐍 Pythonに質問する": "Pythonに質問する",
-    "🔮 おみくじゲームを作る": "おみくじゲームを作る",
-    "✊ じゃんけんゲームを作る": "じゃんけんゲームを作る",
-    "🛠️ 作ったゲームを改良する": "作ったゲームを改良する",
-}
-
-selected_mode = st.radio(
-    "学習モード",
-    mode_options,
-    label_visibility="collapsed",
-)
-
-mode = mode_map[selected_mode]
 
 mode_descriptions = {
     "Pythonに質問する": "わからないことをAI先生に聞いてみよう！",
@@ -792,33 +827,57 @@ Pythonについて、初心者にも分かる日本語で説明してくださ�
 }
 
 # =========================================
-# 💬 会話履歴とゲーム進行状態を準備
+# 💬 モードごとの会話履歴とゲーム進行状態を保存
 # =========================================
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
-
+if "pending_question" not in st.session_state:
+    st.session_state.pending_question = None
+if "game_step" not in st.session_state:
+    st.session_state.game_step = 0
+if "game_started" not in st.session_state:
+    st.session_state.game_started = False
+if "game_completed" not in st.session_state:
+    st.session_state.game_completed = False
 if "previous_mode" not in st.session_state:
     st.session_state.previous_mode = mode
 
-if "pending_question" not in st.session_state:
-    st.session_state.pending_question = None
+empty_mode_state = {
+    "messages": [],
+    "pending_question": None,
+    "game_step": 0,
+    "game_started": False,
+    "game_completed": False,
+}
 
-if "game_step" not in st.session_state:
-    st.session_state.game_step = 0
+if "mode_states" not in st.session_state:
+    st.session_state.mode_states = {
+        st.session_state.previous_mode: {
+            "messages": st.session_state.messages,
+            "pending_question": st.session_state.pending_question,
+            "game_step": st.session_state.game_step,
+            "game_started": st.session_state.game_started,
+            "game_completed": st.session_state.game_completed,
+        }
+    }
 
-if "game_started" not in st.session_state:
-    st.session_state.game_started = False
-
-if "game_completed" not in st.session_state:
-    st.session_state.game_completed = False
-
+# モードを切り替えたら、直前のモードを保存して、新しいモードを復元する
 if st.session_state.previous_mode != mode:
-    st.session_state.messages = []
-    st.session_state.pending_question = None
-    st.session_state.game_step = 0
-    st.session_state.game_started = False
-    st.session_state.game_completed = False
+    st.session_state.mode_states[st.session_state.previous_mode] = {
+        "messages": st.session_state.messages,
+        "pending_question": st.session_state.pending_question,
+        "game_step": st.session_state.game_step,
+        "game_started": st.session_state.game_started,
+        "game_completed": st.session_state.game_completed,
+    }
+
+    restored = st.session_state.mode_states.get(mode, empty_mode_state.copy())
+    st.session_state.messages = restored["messages"].copy()
+    st.session_state.pending_question = restored["pending_question"]
+    st.session_state.game_step = restored["game_step"]
+    st.session_state.game_started = restored["game_started"]
+    st.session_state.game_completed = restored["game_completed"]
     st.session_state.previous_mode = mode
 
 # =========================================
@@ -1082,6 +1141,8 @@ if st.button("🧹 このモードの会話をリセット"):
     st.session_state.game_step = 0
     st.session_state.game_started = False
     st.session_state.game_completed = False
+    st.session_state.mode_states[mode] = empty_mode_state.copy()
+    st.session_state.editor_reset_versions[mode] += 1
     st.rerun()
 
 # =========================================
