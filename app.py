@@ -350,8 +350,8 @@ components.html(
     const inputFields = document.getElementById("input-fields");
 
     // モードごとにコードを保存し、切り替えて戻ったときに復元する
-    const editorStorageKey = "wakuwaku_python_lab_code___MODE_KEY__";
-    const editorResetVersion = "__RESET_VERSION__";
+    const editorStorageKey = "wakuwaku_python_lab_code_shared";
+    const editorResetVersion = "1";
     try {
         const savedResetVersion = localStorage.getItem(editorStorageKey + "_reset");
         if (savedResetVersion !== editorResetVersion) {
@@ -778,7 +778,7 @@ _wakuwaku_scores = {
         }
     }
     </script>
-    """.replace("__MODE_KEY__", mode.replace(" ", "_")).replace("__RESET_VERSION__", str(st.session_state.editor_reset_versions[mode])),
+    """,
     height=1100,
     scrolling=True,
 )
@@ -1323,7 +1323,6 @@ if st.button("🧹 このモードの会話をリセット"):
     st.session_state.game_started = False
     st.session_state.game_completed = False
     st.session_state.mode_states[mode] = empty_mode_state.copy()
-    st.session_state.editor_reset_versions[mode] += 1
     st.rerun()
 
 # =========================================
