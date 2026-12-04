@@ -539,7 +539,7 @@ def wakuwaku_count_inputs(source):
     except SyntaxError:
         # 文法エラー時は従来どおりの簡易カウントにして、実行時に文法エラーを表示する。
         import re
-        return len(re.findall(r"\binput\s*\(", source))
+        return len(re.findall(r"\\binput\\s*\\(", source))
 `);
     }
 
