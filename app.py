@@ -358,6 +358,7 @@ components.html(
             localStorage.removeItem(editorStorageKey);
             localStorage.removeItem(editorStorageKey + "_output");
             localStorage.removeItem(editorStorageKey + "_status");
+            localStorage.removeItem(editorStorageKey + "_scores");
             localStorage.setItem(editorStorageKey + "_reset", editorResetVersion);
             codeArea.value = "";
             output.textContent = "✨ ここに実行結果が表示されるよ！";
@@ -447,6 +448,47 @@ components.html(
         // range(3)などの固定回数ループ内にあるinput()も回数に反映する。
         pyodide.runPython(`
 import ast
+import json
+
+def wakuwaku_prepare_code(source):
+    # 同じコードの再実行時に、記録用変数の初期化だけを保護する。
+    persistent_names = {"win_count", "lose_count", "draw_count", "play_count"}
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return source
+
+    new_body = []
+    for stmt in tree.body:
+        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1:
+            target = stmt.targets[0]
+            if isinstance(target, ast.Name) and target.id in persistent_names:
+                name = target.id
+                guard = ast.If(
+                    test=ast.UnaryOp(
+                        op=ast.Not(),
+                        operand=ast.Compare(
+                            left=ast.Constant(value=name),
+                            ops=[ast.In()],
+                            comparators=[
+                                ast.Call(
+                                    func=ast.Name(id="globals", ctx=ast.Load()),
+                                    args=[],
+                                    keywords=[]
+                                )
+                            ]
+                        )
+                    ),
+                    body=[stmt],
+                    orelse=[]
+                )
+                new_body.append(guard)
+                continue
+        new_body.append(stmt)
+
+    tree.body = new_body
+    ast.fix_missing_locations(tree)
+    return ast.unparse(tree)
 
 def _wakuwaku_count_input_expr(node):
     return sum(
@@ -506,6 +548,43 @@ def wakuwaku_count_inputs(source):
         return pyodide.runPython("wakuwaku_count_inputs(_wakuwaku_source_code)");
     }
 
+    // じゃんけんの記録をブラウザに保存する（同じコードの再実行で引き継ぐ）
+    const scoreStorageKey = editorStorageKey + "_scores";
+
+    function loadSavedScores() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(scoreStorageKey) || "null");
+            if (saved && saved.code === currentCode && saved.values) {
+                return JSON.stringify(saved.values);
+            }
+        } catch (error) {
+            // 保存データが読めない場合は、新しい記録として開始する
+        }
+        return "{}";
+    }
+
+    function saveScores() {
+        try {
+            pyodide.runPython(`
+import json
+_wakuwaku_score_names = ("win_count", "lose_count", "draw_count", "play_count")
+_wakuwaku_scores = {
+    name: game_namespace[name]
+    for name in _wakuwaku_score_names
+    if name in game_namespace
+    and isinstance(game_namespace[name], (int, float, str, bool))
+}
+`);
+            const values = pyodide.runPython("json.dumps(_wakuwaku_scores)");
+            localStorage.setItem(scoreStorageKey, JSON.stringify({
+                code: currentCode,
+                values: JSON.parse(values)
+            }));
+        } catch (error) {
+            // 保存できない環境でもゲームの実行は続ける
+        }
+    }
+
     // 最初のボタン：コードを確認して入力欄を作る
     prepareButton.addEventListener("click", async () => {
         const newCode = codeArea.value;
@@ -514,6 +593,14 @@ def wakuwaku_count_inputs(source):
         if (previousPreparedCode !== newCode) {
             previousPreparedCode = newCode;
             gameNamespaceReady = false;
+            try {
+                const saved = JSON.parse(localStorage.getItem(scoreStorageKey) || "null");
+                if (saved && saved.code !== newCode) {
+                    localStorage.removeItem(scoreStorageKey);
+                }
+            } catch (error) {
+                localStorage.removeItem(scoreStorageKey);
+            }
 
             if (pyodide) {
                 try {
@@ -620,11 +707,20 @@ def wakuwaku_count_inputs(source):
                 isatty: true
             });
 
-            // 同じコードの実行では同じ名前空間を使い、play_countを保持する
+            // ブラウザに保存していた記録をPythonの名前空間へ戻す
+            pyodide.globals.set("site_persisted_scores_json", loadSavedScores());
+            pyodide.runPython(
+                "game_namespace.update(json.loads(site_persisted_scores_json))"
+            );
+
+            // 記録用変数の「= 0」は初回だけ実行するように整えてから実行
             pyodide.globals.set("site_user_code", currentCode);
             await pyodide.runPythonAsync(
-                "exec(compile(site_user_code, '<user code>', 'exec'), game_namespace)"
+                "exec(compile(wakuwaku_prepare_code(site_user_code), '<user code>', 'exec'), game_namespace)"
             );
+
+            // 実行結果に関係する記録をブラウザへ保存
+            saveScores();
 
             let resultText = captured.join("\n") ||
                 "🎉 実行完了！表示する結果はありません。";
@@ -897,11 +993,13 @@ Pythonについて、初心者にも分かる日本語で説明してくださ�
 
 【プレイ回数カウントのルール】
 ・ゲームのプレイ回数を数える改良を行う場合は、変数名を必ず play_count にしてください。
-・最初の初期化は play_count = 0 と直接書かず、
-  if "play_count" not in globals():
-      play_count = 0
-  の形にしてください。同じコードを再実行しても回数をリセットしないためです。
-・ゲームを1回プレイするたびに play_count += 1 を実行してください。
+・勝ち負けの累計を記録する場合は win_count、lose_count、draw_count を使ってください。
+・記録用変数の初期化は、同じコードを再実行してもリセットされないようにしてください。
+  例：
+  if "win_count" not in globals():
+      win_count = 0
+・ゲームを1回プレイするたびに、該当する記録を += 1 してください。
+・実行環境は win_count、lose_count、draw_count、play_count を同じコードの再実行時に保存・復元します。
 ・play_count がある場合、実行結果欄には実行環境が自動で「このコードでのプレイ回数：○回」と表示します。
 ・この表示をするためのprint文は、ゲーム側に重複して追加しないでください。
 ・コードを変更すると実行環境側で回数は自動的にリセットされます。
