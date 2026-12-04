@@ -164,6 +164,29 @@ def get_client(key):
 
 client = get_client(api_key)
 
+mode_options = [
+    "🐍 Pythonに質問する",
+    "🔮 おみくじゲームを作る",
+    "✊ じゃんけんゲームを作る",
+    "🛠️ 作ったゲームを改良する",
+]
+
+mode_map = {
+    "🐍 Pythonに質問する": "Pythonに質問する",
+    "🔮 おみくじゲームを作る": "おみくじゲームを作る",
+    "✊ じゃんけんゲームを作る": "じゃんけんゲームを作る",
+    "🛠️ 作ったゲームを改良する": "作ったゲームを改良する",
+}
+
+if "editor_reset_versions" not in st.session_state:
+    st.session_state.editor_reset_versions = {
+        name: 0 for name in mode_map.values()
+    }
+
+# radioウィジェットの現在値を先に読み、コード欄を選択中モードに紐づける
+selected_mode = st.session_state.get("mode_selector", mode_options[0])
+mode = mode_map.get(selected_mode, mode_map[mode_options[0]])
+
 # =========================================
 # 🧪 Pythonコード実行エリア
 # =========================================
@@ -185,58 +208,6 @@ st.markdown("""
     </div>
 </div>
 """, unsafe_allow_html=True)
-
-# =========================================
-# 🎮 学習モード選択
-# =========================================
-
-st.markdown("""
-<div style="
-    text-align: center;
-    background: linear-gradient(120deg, #fff0fa, #f0edff);
-    border-radius: 18px;
-    padding: 18px;
-    margin: 20px 0 14px 0;
-">
-    <div style="font-size: 28px;">🎮 🌈 💡</div>
-    <div style="
-        color: #6047ad;
-        font-size: 24px;
-        font-weight: 900;
-    ">
-        どの冒険に出発する？
-    </div>
-    <div style="color: #68617f; line-height: 1.8;">
-        好きなモードを選んで、AI先生と学ぼう！
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
-mode_options = [
-    "🐍 Pythonに質問する",
-    "🔮 おみくじゲームを作る",
-    "✊ じゃんけんゲームを作る",
-    "🛠️ 作ったゲームを改良する",
-]
-
-mode_map = {
-    "🐍 Pythonに質問する": "Pythonに質問する",
-    "🔮 おみくじゲームを作る": "おみくじゲームを作る",
-    "✊ じゃんけんゲームを作る": "じゃんけんゲームを作る",
-    "🛠️ 作ったゲームを改良する": "作ったゲームを改良する",
-}
-
-selected_mode = st.radio(
-    "学習モード",
-    mode_options,
-    label_visibility="collapsed",
-)
-
-mode = mode_map[selected_mode]
-if "editor_reset_versions" not in st.session_state:
-    st.session_state.editor_reset_versions = {
-        name: 0 for name in mode_map.values()
-    }
 
 components.html(
     r"""
@@ -653,6 +624,55 @@ components.html(
     scrolling=True,
 )
 
+
+# =========================================
+# 🎮 学習モード選択
+# =========================================
+
+st.markdown("""
+<div style="
+    text-align: center;
+    background: linear-gradient(120deg, #fff0fa, #f0edff);
+    border-radius: 18px;
+    padding: 18px;
+    margin: 20px 0 14px 0;
+">
+    <div style="font-size: 28px;">🎮 🌈 💡</div>
+    <div style="
+        color: #6047ad;
+        font-size: 24px;
+        font-weight: 900;
+    ">
+        どの冒険に出発する？
+    </div>
+    <div style="color: #68617f; line-height: 1.8;">
+        好きなモードを選んで、AI先生と学ぼう！
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+mode_options = [
+    "🐍 Pythonに質問する",
+    "🔮 おみくじゲームを作る",
+    "✊ じゃんけんゲームを作る",
+    "🛠️ 作ったゲームを改良する",
+]
+
+mode_map = {
+    "🐍 Pythonに質問する": "Pythonに質問する",
+    "🔮 おみくじゲームを作る": "おみくじゲームを作る",
+    "✊ じゃんけんゲームを作る": "じゃんけんゲームを作る",
+    "🛠️ 作ったゲームを改良する": "作ったゲームを改良する",
+}
+
+selected_mode = st.radio(
+    "学習モード",
+    mode_options,
+    key="mode_selector",
+    label_visibility="collapsed",
+)
+
+mode = mode_map[selected_mode]
 mode_descriptions = {
     "Pythonに質問する": "わからないことをAI先生に聞いてみよう！",
     "おみくじゲームを作る": "運だめしゲームを作ってみよう！",
