@@ -335,6 +335,7 @@ components.html(
             line-height: 1.7;
         ">
             💡 input()を使うと、ここに入力欄が表示されるよ！<br>
+            くり返し文の中のinput()にも、必要な回数分の入力欄を用意するよ。<br>
             入力欄に答えを書いてから「入力内容で実行！」を押してね。
         </div>
     </div>
@@ -441,6 +442,68 @@ components.html(
 
             pyodide = await loadPyodide();
         }
+
+        // input()の実行回数をPythonの構文木から数える。
+        // range(3)などの固定回数ループ内にあるinput()も回数に反映する。
+        pyodide.runPython(`
+import ast
+
+def _wakuwaku_count_input_expr(node):
+    return sum(
+        1 for item in ast.walk(node)
+        if isinstance(item, ast.Call)
+        and isinstance(item.func, ast.Name)
+        and item.func.id == "input"
+    )
+
+def _wakuwaku_count_input_block(statements):
+    total = 0
+    for stmt in statements:
+        if isinstance(stmt, (ast.For, ast.AsyncFor)):
+            loop_count = 1
+            if (isinstance(stmt.iter, ast.Call)
+                and isinstance(stmt.iter.func, ast.Name)
+                and stmt.iter.func.id == "range"):
+                try:
+                    range_args = [ast.literal_eval(arg) for arg in stmt.iter.args]
+                    if 1 <= len(range_args) <= 3 and all(isinstance(x, int) for x in range_args):
+                        loop_count = len(range(*range_args))
+                except Exception:
+                    loop_count = 1
+            total += _wakuwaku_count_input_expr(stmt.iter)
+            total += loop_count * _wakuwaku_count_input_block(stmt.body)
+            total += _wakuwaku_count_input_block(stmt.orelse)
+        elif isinstance(stmt, ast.If):
+            total += _wakuwaku_count_input_expr(stmt.test)
+            total += max(
+                _wakuwaku_count_input_block(stmt.body),
+                _wakuwaku_count_input_block(stmt.orelse)
+            )
+        elif isinstance(stmt, ast.While):
+            # while文は実行回数を事前に確定できないため、まず1回分を用意する。
+            total += _wakuwaku_count_input_expr(stmt.test)
+            total += _wakuwaku_count_input_block(stmt.body)
+        elif isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            # 関数本体は呼び出されたときに実行されるため、ここでは数えない。
+            continue
+        else:
+            total += _wakuwaku_count_input_expr(stmt)
+    return total
+
+def wakuwaku_count_inputs(source):
+    try:
+        tree = ast.parse(source)
+        return _wakuwaku_count_input_block(tree.body)
+    except SyntaxError:
+        # 文法エラー時は従来どおりの簡易カウントにして、実行時に文法エラーを表示する。
+        import re
+        return len(re.findall(r"\binput\s*\(", source))
+`);
+    }
+
+    function countInputs(code) {
+        pyodide.globals.set("_wakuwaku_source_code", code);
+        return pyodide.runPython("wakuwaku_count_inputs(_wakuwaku_source_code)");
     }
 
     // 最初のボタン：コードを確認して入力欄を作る
@@ -463,13 +526,13 @@ components.html(
         }
 
         currentCode = newCode;
-        inputCount = countInputs(currentCode);
 
         output.textContent = "";
         inputFields.innerHTML = "";
 
         try {
             await preparePyodide();
+            inputCount = countInputs(currentCode);
 
             if (inputCount > 0) {
                 makeInputFields(inputCount);
